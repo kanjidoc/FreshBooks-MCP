@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `freshbooks_get_invoice` now returns the invoice's line items, as its
+  description promises: it requests `include[]=lines`, without which
+  FreshBooks returned the invoice header only.
 - `--doctor` no longer says "Nothing is broken" for an access token that has
   already expired: expiry alone cannot show whether the login's refresh token
   is still live, so it now points at `npm run refresh-tokens` and, on

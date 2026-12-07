@@ -72,7 +72,13 @@ export const getInvoice = tool(
     try {
       const client = getFreshBooksClient();
       const accountId = getAccountId();
-      const response = await client.invoices.single(accountId, args.invoice_id);
+      // FreshBooks returns `lines` only when asked (`include[]=lines`); without
+      // it a single-invoice GET is header-only, breaking this tool's promise.
+      const response = await client.invoices.single(
+        accountId,
+        args.invoice_id,
+        buildQueryBuilders({ includes: ["lines"] }),
+      );
 
       if (!response.ok) {
         return {
