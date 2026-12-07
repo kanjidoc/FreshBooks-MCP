@@ -610,8 +610,10 @@ npm run refresh-tokens
 It checks every configured login and refreshes the ones that need it (add
 `-- --profile <name>` to do just one; `npm run check-tokens` reports without
 changing anything). If a login says `REFRESH FAILED`, that login's access was
-revoked — for example the developer app was deleted, or it went unused for about
-a month. Reconnect it by running the setup again.
+revoked — for example the developer app was deleted, or the login sat unused for
+a while (this has happened after only a few days). Reconnect it by asking Claude
+to re-authorize that login; you sign in and click Allow once more. Running
+`npm run setup` again will not do this: it only adds new logins.
 
 ## Honest limitations
 
@@ -648,8 +650,8 @@ problems that turn up later, or that belong to no single step.
 |---|---|
 | The setup says the authorization code was rejected | Codes are short-lived — paste a fresh address and retry first. If it keeps failing, your app's Redirect URI must be **exactly** `https://localhost/callback`; fix it in the FreshBooks Developer Portal and try again. |
 | `FRESHBOOKS_CLIENT_ID is not set` | The server has no app credentials yet — run the setup again. |
-| "401 Unauthorized" from FreshBooks | The access token expired. Run `npm run refresh-tokens`. If that says `REFRESH FAILED`, reconnect that login by running the setup again. |
-| `invalid_grant` while refreshing | That login was revoked or expired. Run the setup again for a fresh connection. |
+| "401 Unauthorized" from FreshBooks | The access token expired. Run `npm run refresh-tokens`. If that says `REFRESH FAILED`, ask Claude to re-authorize that login (the setup wizard cannot). |
+| `invalid_grant` while refreshing | That login was revoked or expired. Ask Claude to re-authorize that login (the setup wizard cannot). |
 | Claude Desktop shows only *some* of the tools after an update (often just the newest ones) | A known Claude Desktop bug: it caches a server's tool list by name and doesn't refresh it when the list changes — restarting the app or toggling tools in settings won't help. Fully quit Claude Desktop → remove the `"freshbooks"` entry from `claude_desktop_config.json` → open Claude Desktop once → quit it again → put the entry back exactly as it was → reopen. Claude Code and claude.ai web are unaffected. |
 | Claude picked the wrong account, or asks which account | With two or more logins configured, name the account in your request (e.g. "for acme"). Ask *"what FreshBooks accounts are configured?"* to see the valid names. |
 | Claude asks permission for every FreshBooks action | Deliberate: the recommended allowlist names each tool instead of wildcarding all of them, so every money-touching write keeps a human gate. Allow the read-only tools you use often; keep approving writes one at a time. |

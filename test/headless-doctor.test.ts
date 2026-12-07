@@ -518,6 +518,11 @@ describe("--doctor: profiles", () => {
     const check = byId(env.checks, "profile:main");
     expect(check.status).toBe("warn");
     expect(check.detail).toContain("expired");
+    // Expiry alone cannot prove the refresh token is still live, so the doctor
+    // must not reassure here; it points at the refresh that proves it, then --reauth.
+    expect(check.fix).not.toContain("Nothing is broken");
+    expect(check.fix).toContain("refresh-tokens -- --profile main");
+    expect(check.fix).toContain("--reauth --name main");
   });
 
   it("says when a token expired seconds ago without saying 'just now ago'", async () => {

@@ -149,6 +149,8 @@ Tokens refresh **automatically**: at server startup (`ensureFreshTokens()` in `i
 
 `scripts/refresh-tokens.ts` is the manual CLI: `npm run refresh-tokens` iterates every profile and refreshes the ones that need it (`-- --profile <name>` targets one), and `npm run check-tokens` (i.e. `refresh-tokens --check-only`) audits each profile and reports JWT expiry with no API call. With no profiles configured it exits `2`.
 
+**A dead login can look healthy.** A login's refresh token can be revoked after only a few days unused: FreshBooks documents no idle limit (refresh tokens are single-use, one live per user per app), and the server refreshes only at startup and before a tool call. `npm run check-tokens` and `--doctor` read JWT expiry only, so neither can show whether an expired access token's refresh token is still live. The real signal is `npm run refresh-tokens` printing `REFRESH FAILED` for that profile. Recover with the headless verb, not `npm run setup` (the wizard cannot re-authorize an existing login; it only adds new ones): the user signs in and clicks Allow themselves, then pastes the one-time code (a bare code works, as does the whole address), and you run `npx ts-node scripts/setup.ts --headless --reauth --name <profile> --callback-url '<code or address>'`, then `npm run check-tokens`.
+
 ### Linting and Formatting
 
 ```bash

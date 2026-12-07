@@ -245,8 +245,12 @@ export const TOPIC_CONVENTIONS = `# FreshBooks MCP — Conventions
 export const TOPIC_TROUBLESHOOTING = `# FreshBooks MCP — Troubleshooting
 
 **A tool returns a 401 / "unauthorized" error.** The access token expired or was
-revoked. Run \`npm run refresh-tokens\`. If that reports REFRESH FAILED, run
-\`npm run setup\` to re-authorize. Reload your Claude app afterward.
+revoked. Run \`npm run refresh-tokens\`. If that reports REFRESH FAILED, that
+login must be re-authorized with the headless verb (\`npm run setup\` cannot: it
+only adds new logins). Run \`npx ts-node scripts/setup.ts --headless --auth-url\`,
+have the user sign in and click Allow, then run
+\`npx ts-node scripts/setup.ts --headless --reauth --name <profile> --callback-url '<pasted address>'\`.
+A login can be revoked after only a few days unused. Reload your Claude app afterward.
 
 **All FreshBooks tools fail at once.** The MCP server may not be running or
 registered. Confirm the server process is alive and the \`freshbooks\` entry

@@ -13,6 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   topic and the README kickoff prompt, so a Project-hosted Claude can guide an
   install or reconnect instead of only using the tools.
 
+### Fixed
+
+- `--doctor` no longer says "Nothing is broken" for an access token that has
+  already expired: expiry alone cannot show whether the login's refresh token
+  is still live, so it now points at `npm run refresh-tokens` and, on
+  `REFRESH FAILED`, at `--reauth`.
+- SETUP.md, the `freshbooks_help` troubleshooting topic and the bundled
+  token-refresh skill no longer tell you to re-run `npm run setup` for a
+  revoked login (the wizard only adds new logins); they point at re-authorizing
+  it instead, and no longer say logins last "about a month" unused.
+
 ## [2.3.0] - 2026-08-07
 
 ### Added

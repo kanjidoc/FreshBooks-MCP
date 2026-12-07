@@ -36,8 +36,13 @@ The report prints one line per profile, tagged with its name, e.g.
   the new token.
 - **exit 1** — at least one profile's refresh failed, or (under `--check-only`) a
   profile is unhealthy. The failing line names the profile. Recovery for a
-  rejected refresh token (used elsewhere, or the FreshBooks app deleted): run
-  `npm run setup` to re-authorize that login through the browser OAuth flow.
+  rejected refresh token (used elsewhere, the FreshBooks app deleted, or the
+  login left unused for as little as a few days): re-authorize that login with
+  the headless verb — `npx ts-node scripts/setup.ts --headless --auth-url`, the
+  user signs in and clicks Allow, then
+  `npx ts-node scripts/setup.ts --headless --reauth --name <profile> --callback-url '<pasted address>'`
+  (a bare code works too), then `npm run check-tokens`. Do **not** send them to
+  `npm run setup`: the wizard only adds new logins and cannot re-authorize one.
 - **exit 2** — config error: **no profiles configured** (the project was never set
   up — run `npm run setup`), or `--profile <name>` named a profile that doesn't
   exist, or bad arguments.

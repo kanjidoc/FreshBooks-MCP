@@ -2961,20 +2961,29 @@ function profileHealthCheck(profile: ProfileState, discovery: DiscoveryResult): 
   // The "refresh it now" advice is the same on every branch; only the reason
   // differs, and an unreadable expiry is NOT the same story as a near-expiry
   // one (there, the server cannot prove freshness, so it refreshes on principle).
+  // An already-expired token is a third story: the doctor reads JWT expiry
+  // only, and a login left unused can have its refresh token revoked within
+  // days, so it must not reassure — only a refresh attempt proves the login.
   const why =
     health.expirySeconds === null
       ? "The expiry cannot be read, so the server refreshes this token on principle rather than " +
         "trust it"
-      : "Nothing is broken: the server refreshes a token this close to expiry by itself, at " +
-        "startup and before each tool call";
+      : health.expired
+        ? "Expiry alone cannot show whether this login still works: a login left unused can " +
+          "have its refresh token revoked, and only a refresh attempt proves it is still live"
+        : "Nothing is broken: the server refreshes a token this close to expiry by itself, at " +
+          "startup and before each tool call";
+  const refreshNow = `To refresh it now, run \`npm run refresh-tokens -- --profile ${profile.name}\``;
+  const ifDead = health.expired
+    ? `; if that prints REFRESH FAILED, reconnect it: run --auth-url, then ${SETUP_CMD} --reauth ` +
+      `--name ${profile.name} --callback-url '<the pasted address>'`
+    : "";
   return doctorCheck(
     id,
     "save-login",
     health.needsRefresh ? "warn" : "pass",
     `${profile.filePath} — ${ids}; ${expiry}`,
-    health.needsRefresh
-      ? `${why}. To refresh it now, run \`npm run refresh-tokens -- --profile ${profile.name}\`.`
-      : "",
+    health.needsRefresh ? `${why}. ${refreshNow}${ifDead}.` : "",
   );
 }
 
